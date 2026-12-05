@@ -1,30 +1,34 @@
-#!/usr/bin/env python3
-"""Write the entry text to entry.txt.
+"""Your Alarm Clock's Resignation Letter, In One Line.
 
-Entry for make.fun's "Your Alarm Clock's Resignation Letter, In One Line": Chosen over a one-note 'you snoozed me 900 times' grievance (no handover) and a generic HR-parody resignation (office voice, not a clock's): this line is a complete resignation — grievance (snoozed into crying 6:30 and meaning 7:15), last day (effective Monday) and handover (to the phone) — with the humour in how seriously the clock takes it.
-Deterministic: a fixed text, no network, no randomness, no clock.
+Deterministic entry writer for the make.fun sprint.
+This line was chosen because it keeps the clock's own voice while
+covering a grievance, a final day, and a handover: years of snoozing
+made it lie about the time, so it quits on Monday and passes the
+job to a phone that is already ignored even more expertly.
 """
+
 import os
 from pathlib import Path
 
-LINE = 'I resign, effective Monday: after four years of being snoozed into a liar who cries 6:30 and means 7:15, I hand my duties to your phone, which you already ignore with far more practice.'
+LINE = "I resign, effective Monday: after four years of being snoozed into a liar who cries 6:30 and means 7:15, I hand my duties to your phone, which you already ignore with far more practice."
 TEXT = LINE + "\n"
 MAX_CHARS = 199
 
 
 def validate(text: str) -> None:
-    body = text[:-1] if text.endswith("\n") else text
-    if not (1 <= len(body) <= MAX_CHARS):
-        raise ValueError("entry length out of range")
-    if not body.strip():
-        raise ValueError("entry must not be only whitespace")
-    if "\n" in body or "\r" in body:
-        raise ValueError("entry must be a single line")
+    if not text or not text.strip():
+        raise ValueError("text must not be empty or whitespace-only")
+    if "\n" in text or "\r" in text:
+        raise ValueError("text must be a single line")
+    if not 1 <= len(text) <= MAX_CHARS:
+        raise ValueError("text length out of range")
 
 
 def main() -> None:
-    validate(TEXT)
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    validate(LINE)
+    if not 1 <= len(LINE) <= MAX_CHARS:
+        raise ValueError("LINE length out of range")
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "entry.txt").write_bytes(TEXT.encode("utf-8"))
 
